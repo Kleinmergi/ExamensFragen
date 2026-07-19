@@ -1,0 +1,1018 @@
+Codex-Auftrag: Kollaborative Staatsexamens-Fragenplattform
+Entwickle eine vollständig funktionsfähige, moderne und responsive Webanwendung für Studierende und Lehrkräfte, die gemeinsam für das Staatsexamen lernen.
+Die Anwendung soll keine klassische Forensoftware sein. Sie soll die Vorteile eines Frage-und-Antwort-Systems, eines Ticketverlaufs, eines Chats und eines Kanban-Boards kombinieren.
+Arbeite selbstständig und iterativ. Erstelle zunächst ein stabiles MVP, teste es und erweitere es anschließend um die nachfolgend beschriebenen Komfortfunktionen.
+ 
+1. Projektziel
+Nutzer sollen:
+•	Fragen zu verschiedenen Prüfungsfächern stellen,
+•	Bilder, Screenshots und PDFs anhängen,
+•	schriftlich oder per Sprachnachricht antworten,
+•	gemeinsam über Lösungen diskutieren,
+•	Fragen nach Bearbeitungsstatus organisieren,
+•	eine beste beziehungsweise akzeptierte Antwort markieren,
+•	nach Themen, Schlagwörtern und Prüfungsjahren suchen,
+•	aus beantworteten Fragen dauerhaftes Lernmaterial aufbauen.
+Die Anwendung soll besonders für die Vorbereitung auf das Lehramts-Staatsexamen Informatik geeignet sein, später aber problemlos um weitere Studiengänge und Prüfungsfächer erweiterbar sein.
+ 
+2. Technischer Stack
+Verwende bevorzugt:
+Frontend
+•	Next.js mit aktuellem App Router
+•	React
+•	TypeScript mit strengem Typchecking
+•	Tailwind CSS
+•	shadcn/ui oder vergleichbare zugängliche UI-Komponenten
+•	Lucide Icons
+•	React Hook Form
+•	Zod zur Validierung
+•	TanStack Query, sofern sinnvoll
+•	dnd-kit für Drag-and-Drop
+•	PWA-Unterstützung
+Backend
+•	Supabase
+•	PostgreSQL
+•	Supabase Auth
+•	Supabase Storage
+•	Supabase Realtime
+•	Row-Level Security
+•	SQL-Migrationen
+•	serverseitige Route Handler oder Server Actions für sicherheitsrelevante Operationen
+Verwende keine unnötig komplizierte zusätzliche Backend-Infrastruktur.
+ 
+3. Grundsätzliche Sicherheitsregeln
+Die Sicherheit darf nicht nur im Frontend umgesetzt werden.
+Folgende Regeln sind zwingend:
+1.	Alle Tabellen erhalten aktivierte Row-Level Security.
+2.	Alle Storage-Buckets erhalten restriktive Zugriffsrichtlinien.
+3.	Der öffentliche Supabase-Anon-Key darf im Frontend verwendet werden.
+4.	Der Supabase-Service-Role-Key darf niemals an den Client gelangen.
+5.	Autorisierung muss anhand der authentifizierten User-ID erfolgen.
+6.	UI-Sperren sind kein Ersatz für Datenbankrichtlinien.
+7.	Dateityp und Dateigröße müssen client- und serverseitig geprüft werden.
+8.	Dateinamen dürfen nicht ungeprüft als Storage-Pfade verwendet werden.
+9.	Nutzereingaben müssen gegen XSS abgesichert sein.
+10.	Markdown muss mit einer sicheren Whitelist gerendert werden.
+11.	Spam-Schutz und Rate-Limits müssen vorgesehen werden.
+12.	Nutzer dürfen nur eigene Inhalte bearbeiten oder löschen, außer Moderatoren.
+13.	Akzeptierte Antworten dürfen nur vom Ersteller der Frage oder einem Moderator gesetzt werden.
+14.	Rollen dürfen niemals durch eine frei veränderbare Profileinstellung vergeben werden.
+15.	Die frei angegebene Universität dient ausschließlich der Anzeige und Filterung.
+Verwende für Rollen ein separates, abgesichertes Rollenmodell.
+ 
+4. Anmeldung und Registrierung
+Implementiere Supabase Auth mit folgenden Verfahren:
+•	Google OAuth
+•	Microsoft/Azure OAuth
+•	Magic Link per E-Mail
+•	alternativ Einmalcode per E-Mail, sofern unkompliziert integrierbar
+Es sollen keine selbst verwalteten Passwörter notwendig sein.
+Login-Seite
+Die Login-Seite enthält:
+•	„Mit Google anmelden“
+•	„Mit Microsoft anmelden“
+•	E-Mail-Eingabefeld
+•	Button „Anmeldelink senden“
+•	verständliche Rückmeldung nach dem Versand
+•	Fehlerbehandlung
+•	Ladezustände
+•	Datenschutzhinweis
+•	Hinweis, dass eine Anmeldung notwendig ist, um Beiträge zu erstellen
+Nach dem ersten Login wird ein Onboarding angezeigt.
+Onboarding
+Der Nutzer gibt an:
+•	Anzeigename
+•	Universität oder Hochschule
+•	Studiengang
+•	Abschluss beziehungsweise Prüfungsart
+•	gewünschter Prüfungstermin
+•	Fächer
+•	optional Profilbild
+•	optional kurze Beschreibung
+Die Universität wird zunächst frei ausgewählt oder eingegeben.
+Stelle deutlich dar:
+Die angegebene Hochschule ist nicht verifiziert.
+Bereite das Datenmodell so vor, dass später eine echte Hochschulverifikation ergänzt werden kann:
+•	university_verified
+•	verification_method
+•	verified_at
+Diese Felder dürfen nicht durch normale Nutzer verändert werden.
+Account-Verknüpfung
+Ein Nutzer soll sich nach Möglichkeit mit mehreren Login-Verfahren bei demselben Account anmelden können, beispielsweise zuerst per Magic Link und später über Google.
+ 
+5. Rollen und Berechtigungen
+Implementiere folgende Rollen:
+Nutzer
+•	Fragen erstellen
+•	Antworten erstellen
+•	Diskussionsbeiträge erstellen
+•	Sprachnachrichten hochladen
+•	eigene Beiträge bearbeiten
+•	eigene Beiträge löschen, sofern dadurch kein inkonsistenter Verlauf entsteht
+•	Beiträge melden
+•	Antworten bewerten
+•	Fragen abonnieren
+•	eigene Benachrichtigungen verwalten
+Moderator
+Zusätzlich:
+•	Fragen verschieben
+•	Tags zusammenführen
+•	Beiträge ausblenden
+•	Meldungen bearbeiten
+•	Inhalte moderieren
+•	Status korrigieren
+•	Fragen sperren und entsperren
+•	Anhänge entfernen
+Administrator
+Zusätzlich:
+•	Fachbereiche verwalten
+•	Prüfungsgebiete verwalten
+•	Rollen vergeben
+•	Nutzer sperren
+•	Plattform-Einstellungen ändern
+•	Moderationsprotokoll einsehen
+Rollen dürfen nur serverseitig und über abgesicherte Datenbankoperationen vergeben werden.
+ 
+6. Informationsarchitektur
+Die Hauptnavigation enthält:
+•	Übersicht
+•	Fächer
+•	Kanban
+•	Alle Fragen
+•	Meine Fragen
+•	Abonnierte Fragen
+•	Benachrichtigungen
+•	Profil
+•	Administration, nur bei Berechtigung
+Auf mobilen Geräten soll eine kompakte Bottom-Navigation verwendet werden.
+ 
+7. Fachstruktur
+Die Anwendung muss Fachbereiche und untergeordnete Themen dynamisch aus der Datenbank laden.
+Lege als Beispieldaten folgende Struktur an:
+Theoretische Informatik
+•	Berechenbarkeit
+•	Entscheidbarkeit
+•	Halteproblem
+•	Reduktionen
+•	Satz von Rice
+•	Semi-Entscheidbarkeit
+•	Komplexitätstheorie
+•	NP-Vollständigkeit
+•	Formale Sprachen
+•	Automaten
+•	Grammatiken
+•	Turingmaschinen
+Algorithmen und Datenstrukturen
+•	Laufzeitanalyse
+•	Mastertheorem
+•	Graphalgorithmen
+•	BFS
+•	DFS
+•	Dijkstra
+•	A-Stern
+•	Dynamische Programmierung
+•	Rucksackproblem
+•	Sortierverfahren
+•	Suchverfahren
+Datenbanken
+•	ER-Modell
+•	Relationales Modell
+•	Funktionale Abhängigkeiten
+•	Normalformen
+•	Relationale Algebra
+•	Tupelkalkül
+•	Bereichskalkül
+•	SQL
+•	Transaktionen
+•	Indexstrukturen
+Softwaresysteme
+•	UML
+•	Klassendiagramme
+•	Sequenzdiagramme
+•	Aktivitätsdiagramme
+•	Entwurfsmuster
+•	Testverfahren
+•	Kontrollflussüberdeckung
+•	Projektmanagement
+•	Netzplantechnik
+•	Nebenläufigkeit
+Informatikdidaktik
+•	Unterrichtsplanung
+•	Kompetenzmodelle
+•	Lernaufgaben
+•	Leistungsbewertung
+•	didaktische Reduktion
+•	Unterrichtsmethoden
+Administratoren müssen Fächer und Unterthemen später ohne Codeänderung verwalten können.
+ 
+8. Fragenmodell
+Eine Frage enthält mindestens:
+•	ID
+•	Ersteller
+•	Titel
+•	ausführliche Beschreibung
+•	Fach
+•	Unterthema
+•	Tags
+•	Status
+•	Priorität
+•	Schwierigkeitsgrad
+•	Prüfungsjahr
+•	Prüfungstermin
+•	Quelle beziehungsweise Aufgabennummer
+•	Erstellungszeit
+•	Änderungszeit
+•	Anzahl Aufrufe
+•	Anzahl Antworten
+•	akzeptierte Antwort
+•	Sperrstatus
+•	Archivstatus
+Statuswerte
+Verwende folgende Statuswerte:
+•	open
+•	in_progress
+•	answered
+•	solved
+•	needs_clarification
+•	archived
+Darstellung:
+•	Offen
+•	In Bearbeitung
+•	Beantwortet
+•	Gelöst
+•	Rückfrage notwendig
+•	Archiviert
+Eine Frage gilt nicht automatisch als gelöst, nur weil eine Antwort existiert.
+Der Fragesteller kann eine Antwort akzeptieren. Dadurch erhält die Frage den Status „Gelöst“.
+Moderatoren dürfen den Status korrigieren.
+Priorität
+•	normal
+•	wichtig
+•	dringend
+„Dringend“ darf nicht inflationär verwendet werden. Bereite eine Begrenzung pro Nutzer vor.
+Schwierigkeit
+•	Grundlagen
+•	mittel
+•	anspruchsvoll
+•	Examensniveau
+ 
+9. Kanban-Ansicht
+Erstelle eine hochwertige Kanban-Ansicht mit folgenden Spalten:
+•	Offen
+•	In Bearbeitung
+•	Beantwortet
+•	Gelöst
+Zusätzliche Statuswerte können über Filter sichtbar gemacht werden.
+Anforderungen:
+•	Drag-and-Drop
+•	optimiert für Touchgeräte
+•	Statusänderung sofort speichern
+•	optimistisches UI
+•	Rückgängigmachen nach Statusänderung
+•	Echtzeitaktualisierung
+•	Filter nach Fach
+•	Filter nach Thema
+•	Filter nach Tags
+•	Filter nach Ersteller
+•	Filter nach Prüfungsjahr
+•	Sortierung nach Aktualität, Stimmen, Priorität und Aktivität
+Nicht jeder Nutzer soll beliebige fremde Fragen verschieben dürfen.
+Erlaubt:
+•	Ersteller der Frage
+•	Moderator
+•	Administrator
+•	optional Nutzer, der die Bearbeitung offiziell übernommen hat
+ 
+10. Bearbeitung übernehmen
+Bei offenen Fragen gibt es den Button:
+„Ich arbeite daran“
+Dadurch:
+•	wechselt die Frage zu „In Bearbeitung“,
+•	wird der bearbeitende Nutzer eingetragen,
+•	erscheint ein Hinweis im Verlauf,
+•	wird die Frage nicht exklusiv gesperrt,
+•	können weiterhin andere Nutzer antworten.
+Der Bearbeitungsstatus kann wieder freigegeben werden.
+Nach einer konfigurierbaren Zeit ohne Aktivität soll eine Frage automatisch wieder als offen markiert werden können. Implementiere zunächst nur die Datenstruktur und eine klar dokumentierte spätere Möglichkeit für einen Cronjob.
+ 
+11. Detailseite einer Frage
+Die Detailseite soll sich wie eine Mischung aus Ticketverlauf und Chat anfühlen.
+Oben:
+•	Titel
+•	Fach und Thema
+•	Tags
+•	Status
+•	Priorität
+•	Ersteller
+•	Erstellungsdatum
+•	Prüfungsjahr
+•	Aufgabennummer
+•	Aktionen
+•	Abonnieren
+•	Bearbeitung übernehmen
+•	Status ändern
+•	Melden
+Darunter die ursprüngliche Frage mit Anhängen.
+Anschließend ein chronologischer Verlauf.
+Der Verlauf kann enthalten:
+•	Antworten
+•	Rückfragen
+•	Kommentare
+•	Sprachnachrichten
+•	Systemeinträge
+•	Statusänderungen
+•	hochgeladene Dateien
+•	akzeptierte Antwort
+•	Bearbeitungsübernahme
+Systemeinträge sollen optisch zurückhaltend dargestellt werden.
+Beispiele:
+•	„Anna hat die Bearbeitung übernommen.“
+•	„Der Status wurde von Offen zu Beantwortet geändert.“
+•	„Der Fragesteller hat diese Antwort als Lösung akzeptiert.“
+ 
+12. Antworten und Diskussion
+Unterscheide fachlich zwischen:
+Antwort
+Eine eigenständige Lösung oder substanzielle Erklärung.
+Diskussionsbeitrag
+Eine Nachfrage, Ergänzung, Korrektur oder kurze Reaktion.
+Im Interface dürfen beide trotzdem in einem gemeinsamen chronologischen Verlauf erscheinen.
+Jede Antwort kann:
+•	formatierten Text enthalten
+•	LaTeX enthalten
+•	Codeblöcke enthalten
+•	Bilder enthalten
+•	PDFs enthalten
+•	Sprachnachrichten enthalten
+•	bewertet werden
+•	kommentiert werden
+•	als Lösung akzeptiert werden
+Eine Antwort kann nachträglich bearbeitet werden. Zeige anschließend „bearbeitet“ und den Bearbeitungszeitpunkt an.
+Bereite eine einfache Änderungshistorie vor.
+ 
+13. Editor
+Implementiere einen komfortablen Editor mit:
+•	Markdown
+•	Vorschau
+•	Überschriften
+•	Fett
+•	Kursiv
+•	Listen
+•	Zitate
+•	Links
+•	Inline-Code
+•	Codeblöcke
+•	Syntaxhervorhebung
+•	Tabellen
+•	LaTeX
+•	Datei-Upload
+•	Bild-Upload
+•	Sprachnachricht
+Unterstütze mathematische Darstellung mit KaTeX oder einer vergleichbaren Bibliothek.
+Beispiele:
+•	$O(n \log n)$
+•	$\Theta(n^2)$
+•	Funktionsabhängigkeiten
+•	Mengen
+•	logische Formeln
+•	Turingmaschinen-Konfigurationen
+Füge eine kurze Hilfe mit häufig benötigter LaTeX-Syntax hinzu.
+Mermaid kann optional unterstützt werden. Mermaid-Inhalte müssen sicher gerendert werden und dürfen keinen beliebigen unsicheren HTML-Code ausführen.
+ 
+14. Bilder und Dateien
+Unterstütze:
+•	PNG
+•	JPEG
+•	WebP
+•	PDF
+Optional:
+•	GIF, sofern sicher
+•	einfache Textdateien
+Grenzen für das MVP:
+•	Bilder maximal 10 MB
+•	PDFs maximal 20 MB
+•	maximal 8 Anhänge pro Frage oder Antwort
+•	konfigurierbare Gesamtgrenze pro Nutzer
+Funktionen:
+•	Drag-and-Drop
+•	Einfügen aus der Zwischenablage
+•	Upload vom Smartphone
+•	Bildvorschau
+•	Vollbildansicht
+•	Download
+•	Entfernen vor dem Absenden
+•	Upload-Fortschritt
+•	verständliche Fehlermeldung
+•	serverseitige und clientseitige Validierung
+Speichere Dateien nicht als Base64 in der Datenbank.
+Speichere Metadaten in einer Tabelle und die Dateien in privaten Supabase-Storage-Buckets.
+Verwende zufällige beziehungsweise UUID-basierte Storage-Pfade.
+Beispiel:
+questions/{questionId}/{userId}/{uuid}.webp
+Originaldateinamen werden nur als Metadatum gespeichert.
+Lösche verwaiste Uploads zuverlässig oder kennzeichne sie für eine spätere Bereinigung.
+ 
+15. Sprachnachrichten
+Sprachnachrichten sind eine Kernfunktion.
+Aufnahme
+Implementiere die Aufnahme direkt im Browser mit:
+•	Mikrofonberechtigungsdialog
+•	Start
+•	Pause
+•	Fortsetzen
+•	Stoppen
+•	Abbrechen
+•	Aufnahmezeit
+•	sichtbarer Aufnahmeindikator
+•	Audio-Vorschau vor dem Senden
+•	erneute Aufnahme
+•	Upload-Fortschritt
+Die Anwendung muss auf aktuellen Desktop- und Mobilbrowsern möglichst robust funktionieren.
+Prüfe zur Laufzeit unterstützte Audioformate und verwende ein geeignetes Format.
+Bevorzugte Formate:
+•	WebM mit Opus
+•	alternativ MP4 beziehungsweise M4A, falls vom Browser benötigt
+Keine feste Annahme treffen, dass jeder Browser dasselbe Aufnahmeformat unterstützt.
+Wiedergabe
+Der Audioplayer enthält:
+•	Play/Pause
+•	Fortschrittsanzeige
+•	aktuelle Zeit
+•	Gesamtdauer
+•	Wiedergabegeschwindigkeit 1×, 1,25×, 1,5× und 2×
+•	Zurückspringen um 10 Sekunden
+•	optional Vorwärtsspringen um 10 Sekunden
+•	Download nur, sofern nach Datenschutzkonzept gewünscht
+Grenzen
+•	maximal 5 Minuten pro Aufnahme im MVP
+•	maximal 15 MB pro Audiodatei
+•	verständlicher Hinweis vor Erreichen der Grenze
+•	nur authentifizierte Nutzer dürfen aufnehmen und hochladen
+Datenschutz
+Vor der ersten Aufnahme wird erklärt:
+•	dass das Mikrofon nur nach Zustimmung verwendet wird,
+•	dass die Aufnahme hochgeladen und für berechtigte Plattformnutzer zugänglich wird,
+•	dass keine Aufnahme automatisch im Hintergrund startet.
+Transkription
+Baue die Datenstruktur für eine spätere automatische Transkription vor:
+•	transcript
+•	transcript_status
+•	transcript_language
+•	transcript_created_at
+Implementiere im MVP keine kostenpflichtige KI-Abhängigkeit.
+Die Anwendung muss auch ohne Transkription vollständig funktionieren.
+ 
+16. Echtzeitfunktionen
+Verwende Supabase Realtime sinnvoll.
+Auf einer geöffneten Frageseite sollen neue Inhalte ohne manuelles Neuladen erscheinen:
+•	Antworten
+•	Diskussionsbeiträge
+•	Statusänderungen
+•	neue Anhänge
+•	akzeptierte Lösung
+•	Bearbeitungsübernahme
+Vermeide doppelte Einträge bei optimistischem UI und Realtime-Ereignissen.
+Zeige optional:
+•	„Jemand schreibt …“
+•	aktuell aktive Betrachter
+Diese Presence-Funktionen sind Komfortfunktionen und dürfen das MVP nicht destabilisieren.
+ 
+17. Bewertungen und akzeptierte Antworten
+Nutzer können Antworten positiv bewerten.
+Für das MVP genügt:
+•	eine positive Stimme pro Nutzer und Antwort
+•	Stimme zurücknehmen
+•	eigene Antwort nicht selbst bewerten
+Der Fragesteller kann genau eine Antwort als akzeptierte Lösung markieren.
+Bei einer neuen akzeptierten Antwort wird die bisherige Markierung entfernt.
+Akzeptierte Antworten werden:
+•	deutlich hervorgehoben,
+•	im Verlauf markiert,
+•	optional zusätzlich direkt unter der Frage angezeigt,
+•	bei der Suche höher gewichtet.
+Bewertungen dürfen nicht allein im Frontend gezählt werden. Verwende eine eigene Tabelle mit eindeutigem Constraint.
+ 
+18. Suche und Filter
+Implementiere eine schnelle Suche über:
+•	Fragentitel
+•	Fragentext
+•	Antworttexte
+•	Tags
+•	Fach
+•	Thema
+•	Prüfungsjahr
+•	Aufgabennummer
+Filter:
+•	Status
+•	Fach
+•	Thema
+•	Tags
+•	Schwierigkeit
+•	Priorität
+•	Prüfungsjahr
+•	mit oder ohne akzeptierte Lösung
+•	eigene Fragen
+•	abonnierte Fragen
+•	Fragen ohne Antwort
+Sortierung:
+•	neueste
+•	zuletzt aktiv
+•	meistbewertet
+•	meistaufgerufen
+•	dringend
+•	unbeantwortet
+Implementiere zunächst PostgreSQL-Volltextsuche oder eine pragmatische, gut dokumentierte Lösung.
+Bereite eine spätere semantische Ähnlichkeitssuche nur architektonisch vor.
+ 
+19. Ähnliche Fragen
+Beim Erstellen einer Frage sollen anhand von Titel, Fach und Tags mögliche ähnliche Fragen angezeigt werden.
+Für das MVP genügt:
+•	Volltextsuche
+•	Tag-Überschneidung
+•	gleiches Fach beziehungsweise Thema
+Zeige die Vorschläge, bevor die Frage endgültig veröffentlicht wird.
+Der Nutzer darf die Frage trotzdem erstellen.
+ 
+20. Benachrichtigungen
+Erstelle ein In-App-Benachrichtigungssystem.
+Benachrichtigungen entstehen bei:
+•	neuer Antwort auf eigene Frage
+•	neuem Diskussionsbeitrag
+•	Erwähnung
+•	akzeptierter eigener Antwort
+•	Statusänderung einer abonnierten Frage
+•	Übernahme der Bearbeitung
+•	Moderationsentscheidung
+Funktionen:
+•	ungelesene Anzahl
+•	als gelesen markieren
+•	alle als gelesen markieren
+•	direkter Link zum betreffenden Beitrag
+•	individuelle Einstellungen im Profil
+E-Mail-Benachrichtigungen sind zunächst optional und sollen über eine abstrahierte Benachrichtigungsschicht später ergänzt werden können.
+ 
+21. Erwähnungen und Abonnements
+Unterstütze Erwähnungen mit:
+@Anzeigename
+Zeige passende Nutzer während der Eingabe an.
+Fragen können abonniert werden.
+Automatisch abonnieren:
+•	Ersteller der Frage
+•	Ersteller einer Antwort, optional
+•	Nutzer, der die Bearbeitung übernimmt
+Nutzer können das Abonnement jederzeit beenden.
+ 
+22. Profil
+Das Profil zeigt:
+•	Anzeigename
+•	Profilbild
+•	Universität
+•	Hinweis „nicht verifiziert“, sofern zutreffend
+•	Studiengang
+•	Prüfungstermin
+•	gewählte Fächer
+•	Anzahl gestellter Fragen
+•	Anzahl Antworten
+•	Anzahl akzeptierter Antworten
+•	hilfreiche Bewertungen
+Keine aggressive Gamification.
+Optional können dezente Auszeichnungen vorgesehen werden:
+•	Erste Antwort
+•	Zehn hilfreiche Antworten
+•	Fünf akzeptierte Lösungen
+Keine öffentliche Rangliste im MVP.
+ 
+23. Moderation
+Implementiere ein Meldesystem.
+Meldegründe:
+•	Spam
+•	Beleidigung
+•	falscher Fachbereich
+•	personenbezogene Daten
+•	urheberrechtlich problematischer Inhalt
+•	gefährlicher Dateianhang
+•	sonstiger Grund
+Moderatoren sehen:
+•	offene Meldungen
+•	betroffenen Inhalt
+•	meldenden Nutzer
+•	Grund
+•	Bearbeitungsstatus
+•	interne Notiz
+•	getroffene Maßnahme
+Moderationsmaßnahmen müssen protokolliert werden.
+Inhalte möglichst zunächst soft-delete beziehungsweise ausblenden, nicht sofort unwiederbringlich löschen.
+ 
+24. Datenschutz und Plattformregeln
+Erstelle Seiten und Platzhalter für:
+•	Impressum
+•	Datenschutzerklärung
+•	Nutzungsbedingungen
+•	Community-Regeln
+•	Löschanfrage
+•	Kontakt
+Wichtige Community-Regeln:
+•	keine vollständigen urheberrechtlich geschützten Aufgabensammlungen ohne Berechtigung hochladen
+•	personenbezogene Daten aus Screenshots entfernen
+•	keine Zugangsdaten veröffentlichen
+•	respektvoll diskutieren
+•	Quellen möglichst angeben
+•	Sprachnachrichten nur mit eigenen Inhalten aufnehmen
+Baue beim erstmaligen Veröffentlichen eines Beitrags einen kurzen Hinweis ein.
+Implementiere Account-Löschung und eine nachvollziehbare Strategie für Beiträge ehemaliger Nutzer:
+•	Profil anonymisieren
+•	fachlich relevante Beiträge erhalten, sofern rechtlich vertretbar
+•	personenbezogene Profilinformationen entfernen
+•	persönliche Dateien löschen oder anonymisieren
+Dokumentiere diese Entscheidung deutlich.
+ 
+25. Datenbankmodell
+Erstelle vollständige SQL-Migrationen mindestens für:
+•	profiles
+•	universities
+•	subjects
+•	topics
+•	tags
+•	questions
+•	question_tags
+•	answers
+•	discussion_entries
+•	attachments
+•	audio_messages
+•	answer_votes
+•	question_subscriptions
+•	notifications
+•	mentions
+•	question_assignments
+•	question_status_history
+•	content_revisions
+•	reports
+•	moderation_actions
+•	user_roles
+•	app_settings
+Verwende:
+•	UUIDs
+•	Foreign Keys
+•	sinnvolle Indizes
+•	Unique Constraints
+•	Check Constraints
+•	Zeitstempel
+•	created_at
+•	updated_at
+•	Soft-Delete-Felder, wo sinnvoll
+Überlege kritisch, ob Antworten und Diskussionseinträge getrennte Tabellen oder ein gemeinsames polymorphes Verlaufsmodell verwenden sollen.
+Bevorzuge eine konsistente Lösung, die:
+•	den chronologischen Verlauf einfach abfragbar macht,
+•	akzeptierte Antworten eindeutig abbildet,
+•	Kommentare und Sprachnachrichten ermöglicht,
+•	Realtime vereinfacht,
+•	spätere Erweiterungen zulässt.
+Dokumentiere die Architekturentscheidung.
+ 
+26. Row-Level-Security-Konzept
+Erstelle keine bloßen Platzhalter, sondern funktionsfähige RLS-Policies.
+Mindestens:
+Profile
+•	authentifizierte Nutzer dürfen öffentliche Profildaten lesen
+•	Nutzer dürfen nur das eigene Profil bearbeiten
+•	geschützte Felder wie Rollen und Verifikationsstatus dürfen nicht frei geändert werden
+Fragen
+•	authentifizierte Nutzer dürfen sichtbare Fragen lesen
+•	Nutzer dürfen Fragen erstellen
+•	nur Ersteller oder Moderatoren dürfen Fragen bearbeiten
+•	Statusänderungen gemäß Berechtigung
+•	Soft-Delete nur durch Ersteller oder Moderatoren
+Antworten und Diskussion
+•	authentifizierte Nutzer dürfen sichtbare Inhalte lesen
+•	Nutzer dürfen eigene Inhalte erstellen
+•	Nutzer dürfen nur eigene Inhalte bearbeiten
+•	Moderatoren dürfen Inhalte ausblenden
+Stimmen
+•	Nutzer dürfen nur eigene Stimme erstellen oder löschen
+•	eindeutige Kombination aus Nutzer und Antwort
+Anhänge
+•	Upload nur durch authentifizierte Nutzer
+•	Zugriff nur auf Dateien, deren übergeordneter Inhalt sichtbar ist
+•	Löschen nur durch Eigentümer oder Moderator
+Rollen
+•	normale Nutzer dürfen Rollen weder lesen, soweit unnötig, noch verändern
+•	Rollenänderungen nur über abgesicherte Admin-Funktion
+Teste die Policies auch aus Sicht eines manipulierten Clients.
+ 
+27. Storage-Buckets
+Lege getrennte private Buckets an:
+•	question-images
+•	question-documents
+•	voice-messages
+•	profile-images
+Verwende keine pauschal öffentlichen Upload-Buckets.
+Erzeuge bei Bedarf zeitlich begrenzte Signed URLs.
+Definiere klare Storage-Policies für:
+•	Upload
+•	Lesen
+•	Aktualisieren
+•	Löschen
+Verknüpfe Uploads zuverlässig mit Datenbankeinträgen.
+ 
+28. Dashboard
+Das Dashboard zeigt:
+•	offene Fragen
+•	Fragen in Bearbeitung
+•	kürzlich gelöste Fragen
+•	Fragen aus den eigenen Fächern
+•	unbeantwortete dringende Fragen
+•	eigene Aktivitäten
+•	zuletzt aktive Diskussionen
+Zusätzlich kompakte Kennzahlen:
+•	offene Fragen
+•	heute beantwortet
+•	gelöste Fragen
+•	eigene offene Fragen
+Keine überladene Statistikseite.
+ 
+29. UI- und UX-Anforderungen
+Das Design soll:
+•	modern
+•	ruhig
+•	hochwertig
+•	akademisch
+•	mobil optimiert
+•	für längeres Lernen angenehm
+•	klar strukturiert
+•	nicht wie ein altes Forum
+•	nicht wie ein generisches Admin-Dashboard
+sein.
+Unterstütze:
+•	Hellmodus
+•	Dunkelmodus
+•	Systemmodus
+•	Tastaturnavigation
+•	sichtbare Fokuszustände
+•	ausreichend große Touchziele
+•	semantisches HTML
+•	zugängliche Dialoge
+•	verständliche Fehlermeldungen
+•	Skeleton-Loader
+•	Empty States
+•	Toast-Benachrichtigungen
+Verwende Status nicht ausschließlich über Farben, sondern zusätzlich mit Text und Icons.
+ 
+30. PWA
+Die Anwendung soll als PWA installierbar sein.
+Mindestens:
+•	Manifest
+•	Icons als Platzhalter
+•	installierbare App
+•	sinnvolle mobile Darstellung
+•	Offline-Fallback-Seite
+Kein vollständiges Offline-Schreiben im MVP.
+Zeige bei fehlender Verbindung verständlich an, dass Inhalte aktuell nicht gespeichert werden können.
+ 
+31. Fehlerbehandlung
+Alle wichtigen Aktionen benötigen:
+•	Ladezustand
+•	Erfolgsrückmeldung
+•	verständliche Fehlermeldung
+•	Wiederholungsmöglichkeit
+•	Schutz vor Doppelklick beziehungsweise doppeltem Absenden
+Besonders robust behandeln:
+•	abgebrochene Uploads
+•	Mikrofonberechtigung verweigert
+•	nicht unterstütztes Audioformat
+•	Netzwerkverlust
+•	abgelaufene Session
+•	fehlgeschlagener OAuth-Callback
+•	ungültiger Magic Link
+•	gleichzeitig bearbeitete Inhalte
+•	bereits gelöschter Beitrag
+ 
+32. Tests
+Erstelle:
+Unit Tests
+•	Validierung
+•	Statusübergänge
+•	Berechtigungslogik
+•	Dateitypprüfung
+•	Mention-Parser
+•	Suchparameter
+Integrationstests
+•	Frage erstellen
+•	Antwort erstellen
+•	Antwort akzeptieren
+•	Stimme vergeben
+•	Frage abonnieren
+•	Bild hochladen
+•	Sprachnachricht hochladen
+•	Status ändern
+End-to-End-Tests
+Bevorzugt mit Playwright:
+1.	Anmeldung beziehungsweise Testsession
+2.	Onboarding
+3.	Frage mit Bild erstellen
+4.	Frage übernehmen
+5.	Textantwort verfassen
+6.	Sprachnachricht aufnehmen oder Test-Audiodatei hochladen
+7.	Antwort akzeptieren
+8.	Kanban-Status prüfen
+9.	Benachrichtigung prüfen
+10.	Berechtigungsverstoß verhindern
+Erstelle außerdem einen manuellen Testplan für OAuth und Mikrofonzugriff.
+ 
+33. Entwicklungsdaten
+Erstelle ein Seed-Skript mit realistischen Beispieldaten:
+•	mehrere Nutzer
+•	mehrere Fächer
+•	mindestens 20 Fragen
+•	offene und gelöste Fragen
+•	Antworten
+•	Diskussionsbeiträge
+•	Tags
+•	Statusverläufe
+•	Beispielbenachrichtigungen
+Keine Lorem-Ipsum-Texte.
+Verwende realistische Informatikfragen, zum Beispiel:
+•	Wann darf der Satz von Rice angewendet werden?
+•	Wie funktioniert eine many-one-Reduktion?
+•	Ist diese Abhängigkeit in der dritten Normalform?
+•	Warum liefert Dijkstra bei negativen Kanten falsche Ergebnisse?
+•	Wie wird eine Schleife im UML-Aktivitätsdiagramm modelliert?
+•	Welche Kontrollflussüberdeckung wird durch diese Testfälle erreicht?
+•	Wie unterscheidet sich Abstract Factory von Factory Method?
+•	Wie berechnet man beim Netzplan den freien Puffer?
+ 
+34. Projektstruktur und Dokumentation
+Erstelle:
+•	übersichtliche Projektstruktur
+•	.env.example
+•	vollständige README.md
+•	Installationsanleitung
+•	Supabase-Einrichtungsanleitung
+•	OAuth-Einrichtungsanleitung
+•	Anleitung für Magic Links
+•	Migrationsanleitung
+•	Seed-Anleitung
+•	Deployment-Anleitung
+•	Datenschutz-Checkliste
+•	Sicherheits-Checkliste
+•	Testanleitung
+•	bekannte Einschränkungen
+•	Roadmap
+Die README muss erklären:
+1.	Supabase-Projekt anlegen
+2.	Umgebungsvariablen konfigurieren
+3.	Migrationen ausführen
+4.	Buckets anlegen
+5.	RLS prüfen
+6.	Google OAuth konfigurieren
+7.	Microsoft OAuth konfigurieren
+8.	Redirect-URLs setzen
+9.	Magic-Link-E-Mail konfigurieren
+10.	lokal starten
+11.	Produktionsbuild erstellen
+12.	auf einer eigenen Domain bereitstellen
+ 
+35. Hosting
+Die Anwendung soll auf einer eigenen Domain beziehungsweise Unterdomain betrieben werden können, zum Beispiel:
+fragen.example.de
+Berücksichtige:
+•	HTTPS
+•	korrekte OAuth-Redirect-URLs
+•	Supabase Site URL
+•	erlaubte Redirect-URLs
+•	Umgebungsvariablen
+•	sichere Header
+•	Content Security Policy
+•	keine Secrets im Repository
+Erstelle Konfigurationen für ein einfaches Deployment über Vercel.
+Dokumentiere zusätzlich, welche Anpassungen für einen anderen Node.js-fähigen Hoster notwendig wären.
+Falls ein rein statischer Webspace ohne Node.js verwendet wird, erläutere klar, welche Funktionen dort nicht ohne Weiteres laufen und welche alternative Deploymentstrategie empfohlen wird.
+ 
+36. Spätere Erweiterungen
+Bereite folgende Funktionen architektonisch vor, implementiere sie aber nicht zulasten des MVP:
+•	echter Hochschul-SSO über SAML oder OIDC
+•	Verifikation von Hochschulen
+•	automatische Audiotranskription
+•	KI-Zusammenfassung langer Diskussionen
+•	ähnliche Fragen über Embeddings
+•	automatische Lernkarten
+•	Export gelöster Fragen als PDF
+•	persönlicher Lernplan
+•	Prüfungssimulation
+•	Push-Benachrichtigungen
+•	E-Mail-Digests
+•	Import vergangener Examensaufgaben
+•	private Lerngruppen
+•	institutionelle Mandanten
+•	Reputation und Auszeichnungen
+•	Moderationsautomatisierung
+Baue keine simulierte oder unsichere „Uni-Anmeldung“.
+ 
+37. MVP-Priorisierung
+Implementiere zuerst ein vollständig nutzbares MVP:
+Phase 1
+•	Projektgrundlage
+•	Supabase-Verbindung
+•	Auth mit Magic Link
+•	Google und Microsoft vorbereiten
+•	Onboarding
+•	Profil
+•	Fächer und Themen
+•	Fragen erstellen
+•	Fragen anzeigen
+•	Textantworten
+•	Status
+•	Kanban
+•	RLS
+•	grundlegende Suche
+Phase 2
+•	Bilder und PDFs
+•	Sprachnachrichten
+•	gemeinsamer Verlauf
+•	Realtime
+•	Bewertungen
+•	akzeptierte Antworten
+•	Abonnements
+•	Benachrichtigungen
+Phase 3
+•	Moderation
+•	PWA
+•	erweiterte Suche
+•	ähnliche Fragen
+•	Tests
+•	UX-Optimierungen
+•	Dokumentation
+•	Deployment
+Nach jeder Phase:
+1.	TypeScript prüfen
+2.	Linter ausführen
+3.	Tests ausführen
+4.	Produktionsbuild ausführen
+5.	Fehler beheben
+6.	README aktualisieren
+7.	Änderungen sinnvoll committen
+ 
+38. Git-Workflow
+Initialisiere ein Git-Repository.
+Verwende nachvollziehbare Commits, zum Beispiel:
+•	chore: initialize nextjs and supabase project
+•	feat: add authentication and onboarding
+•	feat: implement questions and subjects
+•	feat: add answers and discussion timeline
+•	feat: implement secure file uploads
+•	feat: add voice message recording
+•	feat: add realtime kanban updates
+•	feat: add notifications and subscriptions
+•	test: add core workflow tests
+•	docs: add deployment and security guide
+Keine riesigen Sammelcommits.
+Erstelle außerdem:
+•	GitHub-Issue-Vorlagen
+•	Pull-Request-Vorlage
+•	sinnvolle Labels
+•	Projekt-Backlog als Markdown
+•	Roadmap als Markdown
+ 
+39. Abnahmekriterien
+Das MVP ist erst fertig, wenn:
+•	ein Nutzer sich per E-Mail-Magic-Link anmelden kann,
+•	Google- und Microsoft-Login konfigurierbar sind,
+•	das Onboarding funktioniert,
+•	Fächer und Themen ausgewählt werden können,
+•	eine Frage mit Tags erstellt werden kann,
+•	Bilder und PDFs hochgeladen werden können,
+•	eine Sprachnachricht aufgenommen und abgespielt werden kann,
+•	andere Nutzer antworten können,
+•	eine Diskussion in Echtzeit aktualisiert wird,
+•	eine Antwort akzeptiert werden kann,
+•	die Frage anschließend als gelöst erscheint,
+•	Fragen im Kanban dargestellt werden,
+•	Suche und Filter funktionieren,
+•	Benachrichtigungen entstehen,
+•	fremde Beiträge nicht unberechtigt bearbeitet werden können,
+•	Storage-Dateien nicht ungeschützt öffentlich sind,
+•	RLS-Policies vorhanden und getestet sind,
+•	die Anwendung mobil gut bedienbar ist,
+•	der Produktionsbuild fehlerfrei durchläuft,
+•	eine vollständige Einrichtungsanleitung existiert.
+ 
+40. Vorgehensweise für Codex
+Beginne nicht damit, sämtliche Funktionen gleichzeitig oberflächlich zu implementieren.
+Gehe folgendermaßen vor:
+1.	Analysiere die Anforderungen.
+2.	Erstelle ARCHITECTURE.md.
+3.	Erstelle BACKLOG.md.
+4.	Erstelle das Datenbankmodell.
+5.	Erstelle die SQL-Migrationen und RLS-Policies.
+6.	Implementiere ein vertikales MVP vom Login bis zur ersten beantworteten Frage.
+7.	Prüfe dieses MVP vollständig.
+8.	Ergänze Uploads.
+9.	Ergänze Sprachnachrichten.
+10.	Ergänze Realtime und Kanban.
+11.	Ergänze Benachrichtigungen und Moderation.
+12.	Führe Tests und Produktionsbuild aus.
+13.	Behebe alle gefundenen Fehler.
+14.	Dokumentiere die Einrichtung vollständig.
+Triff bei kleineren offenen Designfragen selbst eine vernünftige Entscheidung und dokumentiere sie.
+Verwende keine Mock-Funktionen als angeblich fertige Implementierung.
+Markiere Funktionen, die externe Konfiguration benötigen, deutlich in der README.
+Hinterlasse das Projekt in einem startbaren, testbaren und verständlich dokumentierten Zustand.
